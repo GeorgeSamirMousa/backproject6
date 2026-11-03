@@ -1,0 +1,5 @@
+data> db.createCollection("books")
+
+db.createCollection("logs",{
+      capped: true,
+      size:1048576})
