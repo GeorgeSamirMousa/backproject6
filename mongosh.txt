@@ -3,3 +3,149 @@ data> db.createCollection("books")
 db.createCollection("logs",{
       capped: true,
       size:1048576})
+use library
+
+
+db.books.insertOne({
+    title: "The Hobbit"
+})
+
+
+db.books.createIndex({ title: 1 })
+
+
+db.books.insertOne({
+    title: "The Hobbit",
+    author: "J.R.R. Tolkien",
+    year: 1937,
+    genres: ["Fantasy", "Adventure"]
+})
+
+
+db.books.insertMany([
+    {
+        title: "1984",
+        author: "George Orwell",
+        year: 1949,
+        genres: ["Dystopian", "Science Fiction"]
+    },
+    {
+        title: "Harry Potter",
+        author: "J.K. Rowling",
+        year: 1997,
+        genres: ["Fantasy"]
+    },
+    {
+        title: "The Alchemist",
+        author: "Paulo Coelho",
+        year: 1988,
+        genres: ["Adventure", "Fiction"]
+    }
+])
+
+// 5. Update One
+db.books.updateOne(
+    { title: "The Hobbit" },
+    { $set: { year: 1938 } }
+)
+
+
+db.books.findOne({ title: "The Hobbit" })
+
+
+db.books.find({ year: 1997 }).toArray()
+
+
+db.books.find({ genres: "Fantasy" }).toArray()
+
+
+db.books.find()
+    .sort({ year: -1 })
+    .skip(2)
+    .limit(3)
+    .toArray()
+
+
+db.books.find({ year: { $gt: 2000 } }).toArray()
+
+db.books.find({
+    genres: { $ne: "Fantasy" }
+}).toArray()
+
+
+db.books.deleteMany({ year: 2020 })
+
+
+db.books.aggregate([
+    { $match: { year: { $gt: 2000 } } },
+    { $sort: { year: -1 } }
+])
+
+
+db.books.aggregate([
+    { $match: { year: { $gt: 2000 } } },
+    {
+        $project: {
+            title: 1,
+            author: 1,
+            year: 1,
+            _id: 0
+        }
+    }
+])
+
+db.books.aggregate([
+    { $unwind: "$genres" }
+])
+
+
+db.books.aggregate([
+    {
+        $lookup: {
+            from: "logs",
+            localField: "_id",
+            foreignField: "book_id",
+            as: "logs"
+        }
+    }
+])
+
+
+
+db.logs.insertOne({
+    title: "The Hobbit"
+})
+
+
+db.logs.insertOne({
+    book_id: ObjectId("PUT_BOOK_ID_HERE"),
+    action: "created"
+})
+
+db.authors.insertOne({
+    name: "George Orwell",
+    nationality: "British"
+})
+db.authors.insertOne({
+    name: "George Orwell",
+    nationality: "British"
+})
+```
+db.createCollection("books", {
+    validator: {
+        $jsonSchema: {
+            required: ["title"],
+            properties: {
+                title: {
+                    bsonType: "string",
+                    minLength: 1
+                }
+            }
+        }
+    }
+})
+```
+db.createCollection("logs", {
+    capped: true,
+    size: 1048576
+})
